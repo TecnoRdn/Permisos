@@ -58,7 +58,7 @@
   <header class="card">
     <h1>Solicitud de Permisos Laborales y Ausentismos</h1>
     <div class="meta">Representaciones y Distribuciones Nosotros S.A.S · Código: SST-FRT-E.3.3.6 · Versión 3 · SG-SST</div>
-    <div class="aviso">Recuerda: toda solicitud debe hacerse con <b>3 a 4 días de antelación</b>. Si no presentas el soporte correspondiente, el tiempo de ausencia se descontará de la nómina.</div>
+    <div class="aviso">Recuerda: puedes pedir tu permiso incluso el mismo día. Si no presentas el soporte correspondiente, el tiempo de ausencia se descontará de la nómina.</div>
   </header>
 
   <form id="f" novalidate>
@@ -204,9 +204,7 @@ function revisarFecha(){
   box.style.display="none"; if(!v) return;
   const hoy=new Date(); hoy.setHours(0,0,0,0);
   const dias=Math.round((new Date(v+"T00:00")-hoy)/864e5);
-  if(dias<0){box.textContent="La fecha ya pasó: la solicitud quedará como permiso tomado sin aviso previo.";box.style.display="block";}
-  else if(dias<3&&!(m&&m[3])){box.textContent=`Faltan ${dias} día(s): se recomienda pedir con 3 a 4 días de antelación. Puedes enviarla, pero quedará marcada como "solicitud tardía".`;box.style.display="block";}
-  if(!$("fh").value||$("fh").value<v) $("fh").value=v;
+  if(dias<0){box.textContent="La fecha ya pasó: la solicitud quedará como permiso tomado sin aviso previo.";box.style.display="block";}  if(!$("fh").value||$("fh").value<v) $("fh").value=v;
 }
 $("fd").onchange=revisarFecha;
 

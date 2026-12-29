@@ -53,7 +53,7 @@
 </style>
 </head>
 <body>
-<div class="demo hide" id="bandaDemo">MODO DEMOSTRACIÓN: todavía no está conectada, no envía datos. Prueba con PIN 1001 + 3456.</div>
+<div class="demo hide" id="bandaDemo">MODO DEMOSTRACIÓN: todavía no está conectada, no envía datos. Prueba con la cédula 1000003456.</div>
 <main>
   <header class="card">
     <h1>Solicitud de Permisos Laborales y Ausentismos</h1>
@@ -65,13 +65,9 @@
     <div class="card">
       <h2>1. ¿Quién eres?</h2>
       <div id="idForm">
-        <div class="row">
-          <div><label class="q" for="pin">Tu PIN del biométrico <span class="req">*</span></label>
-            <input id="pin" type="tel" inputmode="numeric" autocomplete="off" placeholder="El número con el que marcas"></div>
-          <div><label class="q" for="ced4">Últimos 4 dígitos de tu cédula <span class="req">*</span></label>
-            <input id="ced4" type="tel" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="Ej.: 3456"></div>
-        </div>
-        <div class="hint">Los dos datos juntos confirman que eres tú. Tu nombre, cargo, dependencia y jefe se llenan solos.</div>
+        <label class="q" for="ced">Tu número de cédula <span class="req">*</span></label>
+        <input id="ced" type="tel" inputmode="numeric" autocomplete="off" maxlength="16" placeholder="Solo números, sin puntos">
+        <div class="hint">Tu nombre, cargo, dependencia y jefe se llenan solos.</div>
         <button type="button" class="btn sec" id="buscar">Buscar mis datos</button>
         <div class="msg bad" id="idErr"></div>
       </div>
@@ -174,23 +170,23 @@ async function llamarFlujo(datos){
 }
 
 $("buscar").onclick=async()=>{
-  const pin=$("pin").value.trim(), ced4=$("ced4").value.trim(), err=$("idErr");
+  const cedula=$("ced").value.replace(/[\s.,]/g,""), err=$("idErr");
   err.style.display="none";
-  if(!/^\d{1,10}$/.test(pin)||!/^\d{4}$/.test(ced4)){err.textContent="Escribe tu PIN y los 4 últimos dígitos de tu cédula (solo números).";err.style.display="block";return;}
+  if(!/^\d{6,10}$/.test(cedula)){err.textContent="Escribe tu número de cédula completo (solo números).";err.style.display="block";return;}
   $("buscar").disabled=true; $("buscar").textContent="Buscando…";
   try{
     const j = DEMO
-      ? (pin==="1001"&&ced4==="3456" ? {ok:true,nombre:"Empleado Ejemplo Uno",cargo:"Operario de producción",dependencia:"Producción",jefe:"Jefe de Producción"} : {ok:false})
-      : await llamarFlujo({accion:"buscar",pin,ced4});
-    if(!j.ok) throw new Error("No encontramos un empleado con ese PIN y cédula. Revisa los datos o acércate a Gestión Humana.");
-    empleado={pin,ced4,...j};
+      ? (cedula==="1000003456" ? {ok:true,nombre:"Empleado Ejemplo Uno",cargo:"Operario de producción",dependencia:"Producción",jefe:"Jefe de Producción"} : {ok:false})
+      : await llamarFlujo({accion:"buscar",cedula});
+    if(!j.ok) throw new Error("No encontramos un empleado con esa cédula. Revisa el número o acércate a Gestión Humana.");
+    empleado={cedula,...j};
     $("vNom").textContent=j.nombre;$("vCar").textContent=j.cargo||"—";$("vDep").textContent=j.dependencia||"—";
     $("vJefe").textContent=j.jefe||"Gestión Humana lo asignará";
     $("idForm").classList.add("hide");$("idOk").classList.remove("hide");
   }catch(e){err.textContent=e.message;err.style.display="block";}
   finally{$("buscar").disabled=false;$("buscar").textContent="Buscar mis datos";}
 };
-$("noSoy").onclick=()=>{empleado=null;$("pin").value=$("ced4").value="";$("idOk").classList.add("hide");$("idForm").classList.remove("hide");};
+$("noSoy").onclick=()=>{empleado=null;$("ced").value="";$("idOk").classList.add("hide");$("idForm").classList.remove("hide");};
 
 $("mot").onchange=()=>{
   const m=MOT[$("mot").value];
@@ -232,7 +228,7 @@ const aBase64=f=>new Promise((ok,mal)=>{const r=new FileReader();r.onload=()=>ok
 $("f").onsubmit=async e=>{
   e.preventDefault();
   const err=$("err"), falta=[];
-  if(!empleado) falta.push("buscar tus datos con PIN y cédula");
+  if(!empleado) falta.push("buscar tus datos con tu cédula");
   [["mot","motivo"],["fd","fecha desde"],["jus","justificación"]].forEach(([id,n])=>{if(!$(id).value.trim())falta.push(n);});
   if($("mot").value==="Otro"&&!$("otro").value.trim()) falta.push("cuál es el otro motivo");
   if(!$("dat").checked) falta.push("autorización de datos");
@@ -241,7 +237,7 @@ $("f").onsubmit=async e=>{
   err.style.display="none"; $("enviar").disabled=true; $("enviar").textContent="Enviando…";
   try{
     const m=MOT[$("mot").value];
-    const datos={accion:"enviar",pin:empleado.pin,ced4:empleado.ced4,contacto:$("contacto").value.trim(),
+    const datos={accion:"enviar",cedula:empleado.cedula,contacto:$("contacto").value.trim(),
       motivo:$("mot").value==="Otro"?"Otro: "+$("otro").value.trim():$("mot").value,tipo:m[2],
       fechaDesde:$("fd").value,fechaHasta:$("fh").value||$("fd").value,horaSalida:$("hi").value,horaRegreso:$("hf").value,
       justificacion:$("jus").value.trim(),

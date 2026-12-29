@@ -77,8 +77,9 @@
         <div class="hint">Si algún dato está mal, avísale a Gestión Humana.</div>
         <button type="button" class="btn sec" id="noSoy">No soy yo</button>
       </div>
-      <label class="q" for="contacto">Correo o celular para avisarte la respuesta</label>
-      <input id="contacto" type="text" placeholder="Opcional">
+      <label class="q" for="contacto">Correo para avisarte la respuesta</label>
+      <input id="contacto" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="Opcional. Ejemplo: nombre@correo.com">
+      <div class="hint">Escribe un correo, no un celular. Ahí te llega la respuesta de tu jefe. Si lo dejas vacío, no te llega aviso.</div>
       <input class="trampa" id="web" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
     </div>
 
@@ -231,6 +232,8 @@ $("f").onsubmit=async e=>{
   if(!empleado) falta.push("buscar tus datos con tu cédula");
   [["mot","motivo"],["fd","fecha desde"],["jus","justificación"]].forEach(([id,n])=>{if(!$(id).value.trim())falta.push(n);});
   if($("mot").value==="Otro"&&!$("otro").value.trim()) falta.push("cuál es el otro motivo");
+  const co=$("contacto").value.trim();
+  if(co&&!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]{2,}$/.test(co)) falta.push("un correo válido para avisarte (o deja esa casilla vacía)");
   if(!$("dat").checked) falta.push("autorización de datos");
   if(falta.length){err.textContent="Falta completar: "+falta.join(", ")+".";err.style.display="block";return;}
   if($("web").value) return; // trampa para robots
